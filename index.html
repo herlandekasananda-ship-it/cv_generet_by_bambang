@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator CV Profesional</title>
+
+<!-- ============ CDN LIBRARIES ============ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   ROOT VARIABLES & THEME DEFINITIONS
+   ========================================================= */
+:root{
+  --accent: #1b3358;
+  --accent-light: #2d4b7e;
+  --accent-soft: #eef2f8;
+  --bg: #f3f5f9;
+  --panel: #ffffff;
+  --text: #1f2430;
+  --muted: #6b7280;
+  --border: #e2e6ed;
+  --radius: 14px;
+  --shadow: 0 8px 28px rgba(27,51,88,0.08);
+  --font-head: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* Tema warna alternatif (diaktifkan via class pada <body>) */
+body.theme-green{
+  --accent: #1f5e44;
+  --accent-light: #2f7e5e;
+  --accent-soft: #e9f5ef;
+}
+body.theme-black{
+  --accent: #1c1c1e;
+  --accent-light: #3a3a3c;
+  --accent-soft: #ececec;
+}
+
+/* =========================================================
+   RESET & BASE
+   ========================================================= */
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* =========================================================
+   APP LAYOUT
+   ========================================================= */
+.app{
+  display:grid;
+  grid-template-columns: 460px 1fr;
+  min-height:100vh;
+}
+@media (max-width: 980px){
+  .app{grid-template-columns:1fr;}
+}
+
+/* ---------- FORM PANEL ---------- */
+.form-panel{
+  background: var(--panel);
+  border-right:1px solid var(--border);
+  padding:28px 28px 80px;
+  overflow-y:auto;
+  max-height:100vh;
+}
+@media (max-width: 980px){
+  .form-panel{max-height:none; order:2; border-right:none; border-top:1px solid var(--border);}
+}
+
+.brand{
+  display:flex; align-items:center; gap:12px; margin-bottom:24px;
+}
+.brand .logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-light));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:var(--font-head);font-weight:700;font-size:18px;
+  box-shadow: var(--shadow);
+}
+.brand h1{font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--accent);}
+.brand p{font-size:12px;color:var(--muted);}
+
+/* Theme switcher */
+.theme-switch{
+  display:flex; gap:8px; margin-bottom:24px;
+}
+.theme-switch button{
+  flex:1; border:1px solid var(--border); background:#fff; border-radius:10px;
+  padding:8px 6px; cursor:pointer; font-size:12px; font-weight:600; color:var(--muted);
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  transition: all .2s ease;
+}
+.theme-switch button .dot{width:12px;height:12px;border-radius:50%;display:inline-block;}
+.theme-switch button[data-theme="blue"] .dot{background:#1b3358;}
+.theme-switch button[data-theme="green"] .dot{background:#1f5e44;}
+.theme-switch button[data-theme="black"] .dot{background:#1c1c1e;}
+.theme-switch button.active{
+  border-color: var(--accent); color:var(--accent); background:var(--accent-soft);
+}
+
+/* Section group */
+.section{
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom:16px;
+  overflow:hidden;
+  background:#fff;
+  transition: box-shadow .2s ease;
+}
+.section:hover{box-shadow: var(--shadow);}
+.section-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px;
+  cursor:pointer;
+  user-select:none;
+  background: var(--accent-soft);
+}
+.section-head h2{
+  font-family:var(--font-head); font-size:14px; font-weight:600; color:var(--accent);
+  display:flex; align-items:center; gap:8px;
+}
+.section-head .chevron{
+  transition: transform .25s ease; color:var(--accent); font-size:14px;
+}
+.section.collapsed .chevron{transform: rotate(-90deg);}
+.section-body{
+  padding:16px;
+  display:grid; gap:14px;
+  animation: fadeIn .25s ease;
+}
+.section.collapsed .section-body{display:none;}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(-4px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* Form fields */
+.field{display:flex; flex-direction:column; gap:6px;}
+.field label{
+  font-size:12.5px; font-weight:600; color:var(--text);
+  display:flex; align-items:center; gap:6px;
+}
+.field label .optional{
+  font-size:10.5px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;
+}
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field input[type="url"],
+.field textarea{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:13.5px;
+  font-family:var(--font-body);
+  color:var(--text);
+  background:#fbfcfe;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  resize:none;
+}
+.field input:focus, .field textarea:focus{
+  outline:none;
+  border-color: var(--accent-light);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background:#fff;
+}
+.field textarea{min-height:64px; line-height:1.5;}
+.field .hint{font-size:11px; color:var(--muted);}
+.field.invalid input, .field.invalid textarea{border-color:#e2554f; box-shadow:0 0 0 3px rgba(226,85,79,.12);}
+.field .error-msg{font-size:11px; color:#e2554f; display:none;}
+.field.invalid .error-msg{display:block;}
+
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+@media (max-width:560px){.row2{grid-template-columns:1fr;}}
+
+/* Upload foto */
+.upload-box{
+  border:2px dashed var(--border);
+  border-radius:12px;
+  padding:18px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer;
+  transition: border-color .2s ease, background .2s ease;
+  background:#fbfcfe;
+}
+.upload-box.dragover{border-color:var(--accent-light); background:var(--accent-soft);}
+.upload-box .preview-circle{
+  width:56px;height:56px;border-radius:50%;
+  background: var(--accent-soft);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden; flex-shrink:0; border:1px solid var(--border);
+}
+.upload-box .preview-circle img{width:100%;height:100%;object-fit:cover;}
+.upload-box .preview-circle svg{width:24px;height:24px; color:var(--accent);}
+.upload-box .upload-text strong{font-size:13px; color:var(--accent); display:block;}
+.upload-box .upload-text span{font-size:11.5px; color:var(--muted);}
+.upload-box input[type="file"]{display:none;}
+.remove-photo{
+  margin-left:auto; border:none; background:none; color:var(--muted);
+  font-size:11px; cursor:pointer; text-decoration:underline;
+}
+
+/* Dynamic experience items */
+.exp-item, .dyn-item{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  position:relative;
+  background:#fbfcfe;
+  display:grid; gap:10px;
+}
+.exp-item .remove-btn, .dyn-item .remove-btn{
+  position:absolute; top:10px; right:10px;
+  border:none; background:#fde9e8; color:#c4453f;
+  width:24px;height:24px;border-radius:50%;
+  cursor:pointer; font-size:13px; line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transition: background .2s ease;
+}
+.exp-item .remove-btn:hover, .dyn-item .remove-btn:hover{background:#f9d2d0;}
+.add-btn{
+  border:1.5px dashed var(--accent-light);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius:10px;
+  padding:10px;
+  font-size:13px; font-weight:600;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  transition: background .2s ease;
+}
+.add-btn:hover{background:#dde6f2;}
+body.theme-green .add-btn:hover{background:#d9ece2;}
+body.theme-black .add-btn:hover{background:#dadada;}
+
+/* Action buttons (sticky footer) */
+.actions{
+  position:sticky; bottom:0;
+  background: linear-gradient(to top, var(--panel) 70%, transparent);
+  padding:16px 0 4px;
+  display:flex; gap:10px; flex-wrap:wrap;
+  margin-top:8px;
+}
+.btn{
+  border:none; border-radius:10px; padding:12px 18px;
+  font-size:13.5px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  font-family:var(--font-body);
+}
+.btn:active{transform: scale(0.97);}
+.btn-primary{
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color:#fff; flex:1 1 100%;
+  box-shadow: var(--shadow);
+}
+.btn-primary:hover{box-shadow:0 10px 24px rgba(27,51,88,.2);}
+.btn-secondary{
+  background:#fff; color:var(--accent); border:1px solid var(--border); flex:1;
+}
+.btn-secondary:hover{background:var(--accent-soft);}
+.btn-danger{
+  background:#fff; color:#c4453f; border:1px solid #f3d5d3; flex:1;
+}
+.btn-danger:hover{background:#fdf0ef;}
+.btn[disabled]{opacity:.6; cursor:not-allowed;}
+
+/* loading spinner inside button */
+.spinner{
+  width:14px;height:14px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.4); border-top-color:#fff;
+  animation: spin .7s linear infinite;
+  display:none;
+}
+.btn.loading .spinner{display:inline-block;}
+.btn.loading .btn-label{opacity:.7;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Toast notification */
+.toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+  background: var(--accent); color:#fff; padding:12px 22px; border-radius:10px;
+  font-size:13px; font-weight:500; box-shadow: var(--shadow);
+  opacity:0; pointer-events:none; transition: all .3s ease; z-index:999;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* ---------- PREVIEW PANEL ---------- */
+.preview-panel{
+  background: var(--bg);
+  padding:32px;
+  display:flex; justify-content:center; align-items:flex-start;
+  overflow-y:auto; max-height:100vh;
+}
+@media (max-width:980px){
+  .preview-panel{order:1; max-height:none; padding:20px 14px;}
+}
+
+/* The CV page itself - A4 proportions */
+#cv-page{
+  width:210mm;
+  min-height:297mm;
+  background:#fff;
+  box-shadow: 0 12px 40px rgba(20,30,55,.12);
+  display:grid;
+  grid-template-columns: 68mm 1fr;
+  font-family: var(--font-body);
+  color:#222;
+  position:relative;
+  transform-origin: top center;
+}
+@media (max-width:880px){
+  #cv-page{
+    width:100%;
+    transform:none;
+    grid-template-columns:1fr;
+  }
+  #cv-page .cv-sidebar{order:2;}
+  #cv-page .cv-main{order:1;}
+}
+
+/* Sidebar (left column) */
+.cv-sidebar{
+  background: linear-gradient(160deg, var(--accent) 0%, var(--accent-light) 100%);
+  color:#fff;
+  padding:34px 24px;
+  display:flex; flex-direction:column; gap:22px;
+}
+.cv-photo-wrap{
+  display:flex; justify-content:center;
+}
+.cv-photo{
+  width:108px; height:108px; border-radius:50%;
+  border:4px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.12);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.cv-photo img{width:100%;height:100%;object-fit:cover;}
+.cv-photo .placeholder-icon{width:46px;height:46px;color:rgba(255,255,255,.55);}
+
+.cv-sidebar h2.cv-name-mobile{display:none;}
+
+.side-block h3{
+  font-family:var(--font-head);
+  font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+  color:rgba(255,255,255,.65); margin-bottom:10px;
+  padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.18);
+}
+.contact-list{display:flex; flex-direction:column; gap:9px;}
+.contact-item{
+  display:flex; align-items:flex-start; gap:9px;
+  font-size:11px; word-break:break-word; line-height:1.4;
+}
+.contact-item svg{width:13px;height:13px; flex-shrink:0; margin-top:1.5px; color:rgba(255,255,255,.85);}
+.contact-item a{color:#fff; text-decoration:none;}
+
+.skill-tags{display:flex; flex-wrap:wrap; gap:6px;}
+.skill-tag{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:6px; padding:4px 9px;
+  font-size:10.5px; font-weight:500;
+}
+
+.lang-list{display:flex; flex-direction:column; gap:7px;}
+.lang-item{display:flex; justify-content:space-between; font-size:11px;}
+.lang-item .lang-level{color:rgba(255,255,255,.65); font-size:10px;}
+
+.qr-wrap{
+  margin-top:auto;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding-top:14px; border-top:1px solid rgba(255,255,255,.18);
+}
+.qr-wrap #qrcode{
+  background:#fff; padding:6px; border-radius:8px;
+}
+.qr-wrap #qrcode img, .qr-wrap #qrcode canvas{display:block; width:74px !important; height:74px !important;}
+.qr-wrap span{font-size:9.5px; color:rgba(255,255,255,.7); text-align:center; word-break:break-all; max-width:110px;}
+
+/* Main (right column) */
+.cv-main{padding:34px 30px;}
+.cv-header{margin-bottom:18px;}
+.cv-header h1{
+  font-family:var(--font-head);
+  font-size:30px; font-weight:700; color:var(--accent);
+  letter-spacing:.01em; line-height:1.15;
+}
+.cv-header .cv-role{
+  font-size:14px; font-weight:500; color:var(--accent-light);
+  margin-top:4px; letter-spacing:.04em; text-transform:uppercase;
+}
+.cv-header hr{
+  border:none; height:3px; width:46px; background:var(--accent);
+  margin-top:12px; border-radius:2px;
+}
+
+.cv-section{margin-bottom:18px;}
+.cv-section h3{
+  font-family:var(--font-head); font-size:13px; font-weight:600;
+  color:var(--accent); text-transform:uppercase; letter-spacing:.08em;
+  margin-bottom:10px; display:flex; align-items:center; gap:8px;
+}
+.cv-section h3::after{
+  content:''; flex:1; height:1px; background:var(--border);
+}
+.cv-section p{font-size:12px; color:#444; line-height:1.65; text-align:justify;}
+
+/* experience / education entries */
+.entry{margin-bottom:12px;}
+.entry:last-child{margin-bottom:0;}
+.entry-top{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;
+}
+.entry-top .entry-title{font-size:13px; font-weight:700; color:#1f2430;}
+.entry-top .entry-period{
+  font-size:10.5px; font-weight:600; color:#fff;
+  background: var(--accent-light);
+  padding:2px 9px; border-radius:20px; white-space:nowrap;
+}
+.entry-sub{font-size:11.5px; color:var(--accent-light); font-weight:600; margin-top:1px;}
+.entry-desc{font-size:11.5px; color:#555; margin-top:5px; line-height:1.6; white-space:pre-line;}
+
+/* projects grid */
+.proj-grid{display:grid; gap:10px;}
+.proj-item{
+  border:1px solid var(--border); border-radius:8px; padding:10px 12px;
+}
+.proj-item .proj-title{font-size:12.5px; font-weight:700; color:#1f2430;}
+.proj-item .proj-desc{font-size:11px; color:#555; margin-top:3px; line-height:1.55; white-space:pre-line;}
+
+/* achievements list */
+.cv-section ul{list-style:none; display:flex; flex-direction:column; gap:6px;}
+.cv-section ul li{
+  font-size:11.5px; color:#444; padding-left:16px; position:relative; line-height:1.55;
+}
+.cv-section ul li::before{
+  content:''; position:absolute; left:0; top:6px;
+  width:6px; height:6px; border-radius:50%; background: var(--accent-light);
+}
+
+/* empty state in preview */
+.empty-note{
+  font-size:11px; color:var(--muted); font-style:italic;
+}
+
+/* footer credit small */
+.cv-footer-space{height:6px;}
+
+/* print styles */
+@media print{
+  body *{visibility:hidden;}
+  #cv-page, #cv-page *{visibility:visible;}
+  #cv-page{position:absolute; top:0; left:0; width:210mm; min-height:297mm; box-shadow:none;}
+}
+
+/* small section icon */
+.section-head h2 svg{width:15px;height:15px;}
+</style>
+</head>
+<body class="theme-blue">
+
+<div class="app">
+
+  <!-- =========================================================
+       PANEL KIRI : FORM INPUT
+       ========================================================= -->
+  <aside class="form-panel">
+
+    <div class="brand">
+      <div class="logo">CV</div>
+      <div>
+        <h1>Generator CV Profesional</h1>
+        <p>Isi data di bawah, preview otomatis muncul di sebelah kanan.</p>
+      </div>
+    </div>
+
+    <!-- Pemilihan tema warna -->
+    <div class="theme-switch">
+      <button type="button" data-theme="blue" class="active" onclick="setTheme('blue')"><span class="dot"></span> Biru</button>
+      <button type="button" data-theme="green" onclick="setTheme('green')"><span class="dot"></span> Hijau</button>
+      <button type="button" data-theme="black" onclick="setTheme('black')"><span class="dot"></span> Hitam</button>
+    </div>
+
+    <form id="cv-form" novalidate>
+
+      <!-- ============ DATA DIRI ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>👤 Data Diri</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+
+          <div class="field" data-required>
+            <label for="fullName">Nama Lengkap</label>
+            <input type="text" id="fullName" placeholder="Contoh: Budi Santoso" required>
+            <span class="error-msg">Nama lengkap wajib diisi.</span>
+          </div>
+
+          <div class="field" data-required>
+            <label for="jobTitle">Jabatan / Profesi</label>
+            <input type="text" id="jobTitle" placeholder="Contoh: UI/UX Designer" required>
+            <span class="error-msg">Jabatan wajib diisi.</span>
+          </div>
+
+          <div class="row2">
+            <div class="field" data-required>
+              <label for="location">Domisili</label>
+              <input type="text" id="location" placeholder="Jakarta, Indonesia" required>
+              <span class="error-msg">Domisili wajib diisi.</span>
+            </div>
+            <div class="field" data-required>
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="nama@email.com" required>
+              <span class="error-msg">Masukkan email yang valid.</span>
+            </div>
+          </div>
+
+          <div class="field" data-required>
+            <label for="phone">Nomor Telepon</label>
+            <input type="tel" id="phone" placeholder="+62 812 3456 7890" required>
+            <span class="error-msg">Nomor telepon wajib diisi.</span>
+          </div>
+
+          <!-- Upload foto profil -->
+          <div class="field">
+            <label>Foto Profil <span class="optional">Opsional</span></label>
+            <div class="upload-box" id="uploadBox">
+              <div class="preview-circle" id="previewCircle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div class="upload-text">
+                <strong>Klik atau drag & drop foto</strong>
+                <span>PNG / JPG, disarankan rasio 1:1</span>
+              </div>
+              <button type="button" class="remove-photo" id="removePhotoBtn" style="display:none;">Hapus</button>
+              <input type="file" id="photoInput" accept="image/*">
+            </div>
+          </div>
+
+          <div class="field" data-required>
+            <label for="about">Ringkasan Profil (About Me)</label>
+            <textarea id="about" rows="3" required placeholder="Ceritakan secara singkat keahlian, pengalaman, dan tujuan karier Anda..."></textarea>
+            <span class="error-msg">Ringkasan profil wajib diisi.</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============ LINK & SOSIAL ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>🔗 Link & Sosial Media</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="field">
+            <label for="portfolio">Link Portofolio <span class="optional">Untuk QR Code</span></label>
+            <input type="url" id="portfolio" placeholder="https://portofolio-anda.com">
+            <span class="hint">Jika diisi, QR Code akan muncul otomatis di CV.</span>
+          </div>
+          <div class="field">
+            <label for="linkedin">LinkedIn <span class="optional">Opsional</span></label>
+            <input type="url" id="linkedin" placeholder="https://linkedin.com/in/username">
+          </div>
+          <div class="field">
+            <label for="github">GitHub <span class="optional">Opsional</span></label>
+            <input type="url" id="github" placeholder="https://github.com/username">
+          </div>
+          <div class="field">
+            <label for="website">Website <span class="optional">Opsional</span></label>
+            <input type="url" id="website" placeholder="https://website-anda.com">
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PENGALAMAN KERJA ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>💼 Pengalaman Kerja</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div id="experienceList"></div>
+          <button type="button" class="add-btn" onclick="addExperience()">+ Tambah Pengalaman Kerja</button>
+        </div>
+      </div>
+
+      <!-- ============ PENDIDIKAN ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>🎓 Pendidikan</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div id="educationList"></div>
+          <button type="button" class="add-btn" onclick="addEducation()">+ Tambah Pendidikan</button>
+        </div>
+      </div>
+
+      <!-- ============ PELATIHAN ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>📘 Pelatihan</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div id="trainingList"></div>
+          <button type="button" class="add-btn" onclick="addTraining()">+ Tambah Pelatihan</button>
+        </div>
+      </div>
+
+      <!-- ============ SERTIFIKAT ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>📜 Sertifikat</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div id="certificateList"></div>
+          <button type="button" class="add-btn" onclick="addCertificate()">+ Tambah Sertifikat</button>
+        </div>
+      </div>
+
+      <!-- ============ SKILLS & BAHASA ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>⚙️ Skills & Bahasa</h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="field" data-required>
+            <label for="skills">Skills</label>
+            <input type="text" id="skills" placeholder="Pisahkan dengan koma. Contoh: Figma, HTML, CSS, Komunikasi" required>
+            <span class="error-msg">Minimal isi satu skill.</span>
+            <span class="hint">Pisahkan setiap skill dengan tanda koma (,)</span>
+          </div>
+
+          <div id="languageList"></div>
+          <button type="button" class="add-btn" onclick="addLanguage()">+ Tambah Bahasa</button>
+        </div>
+      </div>
+
+      <!-- ============ PROYEK ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>🚀 Proyek <span class="optional" style="color:var(--muted); font-weight:500;">(Opsional)</span></h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div id="projectList"></div>
+          <button type="button" class="add-btn" onclick="addProject()">+ Tambah Proyek</button>
+        </div>
+      </div>
+
+      <!-- ============ PRESTASI ============ -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <h2>🏆 Prestasi <span class="optional" style="color:var(--muted); font-weight:500;">(Opsional)</span></h2>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div id="achievementList"></div>
+          <button type="button" class="add-btn" onclick="addAchievement()">+ Tambah Prestasi</button>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- ============ AKSI ============ -->
+    <div class="actions">
+      <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()">
+        <span class="spinner"></span>
+        <svg class="btn-label-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-label">Download PDF</span>
+      </button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ Print CV</button>
+      <button class="btn btn-danger" onclick="resetForm()">↺ Reset Form</button>
+    </div>
+
+  </aside>
+
+  <!-- =========================================================
+       PANEL KANAN : PREVIEW CV
+       ========================================================= -->
+  <main class="preview-panel">
+    <div id="cv-page">
+
+      <!-- ---------- SIDEBAR (KIRI CV) ---------- -->
+      <div class="cv-sidebar">
+
+        <div class="cv-photo-wrap">
+          <div class="cv-photo" id="cvPhoto">
+            <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+
+        <div class="side-block">
+          <h3>Kontak</h3>
+          <div class="contact-list" id="contactList">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+
+        <div class="side-block" id="skillsBlock">
+          <h3>Skills</h3>
+          <div class="skill-tags" id="skillTags"></div>
+        </div>
+
+        <div class="side-block" id="languageBlock" style="display:none;">
+          <h3>Bahasa</h3>
+          <div class="lang-list" id="langList"></div>
+        </div>
+
+        <!-- QR Code untuk link portofolio -->
+        <div class="qr-wrap" id="qrWrap" style="display:none;">
+          <div id="qrcode"></div>
+          <span id="qrLabel">Scan untuk lihat portofolio</span>
+        </div>
+
+      </div>
+
+      <!-- ---------- MAIN (KANAN CV) ---------- -->
+      <div class="cv-main">
+
+        <div class="cv-header">
+          <h1 id="prevName">Nama Lengkap Anda</h1>
+          <div class="cv-role" id="prevRole">Jabatan / Profesi</div>
+          <hr>
+        </div>
+
+        <div class="cv-section" id="aboutSection">
+          <h3>Tentang Saya</h3>
+          <p id="prevAbout" class="empty-note">Isi ringkasan profil pada form di sebelah kiri untuk menampilkan bagian ini.</p>
+        </div>
+
+        <div class="cv-section" id="experienceSection" style="display:none;">
+          <h3>Pengalaman Kerja</h3>
+          <div id="prevExperience"></div>
+        </div>
+
+        <div class="cv-section" id="educationSection" style="display:none;">
+          <h3>Pendidikan</h3>
+          <div id="prevEducation"></div>
+        </div>
+
+        <div class="cv-section" id="projectSection" style="display:none;">
+          <h3>Proyek</h3>
+          <div class="proj-grid" id="prevProjects"></div>
+        </div>
+
+        <div class="cv-section" id="trainingSection" style="display:none;">
+          <h3>Pelatihan</h3>
+          <div id="prevTraining"></div>
+        </div>
+
+        <div class="cv-section" id="certificateSection" style="display:none;">
+          <h3>Sertifikat</h3>
+          <div id="prevCertificates"></div>
+        </div>
+
+        <div class="cv-section" id="achievementSection" style="display:none;">
+          <h3>Prestasi</h3>
+          <ul id="prevAchievements"></ul>
+        </div>
+
+        <div class="cv-footer-space"></div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<!-- Toast notifikasi -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   SVG ICON LIBRARY (untuk kontak di sidebar CV)
+   ========================================================= */
+const ICONS = {
+  location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  email:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>',
+  phone:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.99.7 2.94a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.95.33 1.94.57 2.94.7A2 2 0 0 1 22 16.92z"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
+  github:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
+  website:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+};
+
+/* =========================================================
+   STATE & STORAGE KEY
+   ========================================================= */
+const STORAGE_KEY = 'cv_generator_data_v1';
+let qrInstance = null;
+
+/* =========================================================
+   UTIL: Toast Notification
+   ========================================================= */
+function showToast(msg, duration = 2200){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> toast.classList.remove('show'), duration);
+}
+
+/* =========================================================
+   UTIL: Auto-resize textarea
+   ========================================================= */
+function autoResize(el){
+  el.style.height = 'auto';
+  el.style.height = (el.scrollHeight) + 'px';
+}
+document.addEventListener('input', (e)=>{
+  if(e.target.tagName === 'TEXTAREA') autoResize(e.target);
+});
+
+/* =========================================================
+   COLLAPSIBLE SECTIONS
+   ========================================================= */
+function toggleSection(headerEl){
+  headerEl.parentElement.classList.toggle('collapsed');
+}
+
+/* =========================================================
+   THEME SWITCHER
+   ========================================================= */
+function setTheme(theme){
+  document.body.classList.remove('theme-blue','theme-green','theme-black');
+  document.body.classList.add('theme-' + theme);
+  document.querySelectorAll('.theme-switch button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.theme === theme);
+  });
+  saveToStorage();
+  // regenerate QR with new color if exists
+  renderQRCode();
+}
+
+/* =========================================================
+   DYNAMIC SECTION TEMPLATES
+   Setiap fungsi addX() membuat satu blok input dinamis
+   ========================================================= */
+
+// ---------- Pengalaman Kerja ----------
+function addExperience(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'exp-item dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="row2">
+      <div class="field">
+        <label>Nama Perusahaan</label>
+        <input type="text" class="exp-company" placeholder="PT Maju Jaya" value="${esc(data.company)}">
+      </div>
+      <div class="field">
+        <label>Posisi</label>
+        <input type="text" class="exp-position" placeholder="Frontend Developer" value="${esc(data.position)}">
+      </div>
+    </div>
+    <div class="field">
+      <label>Periode</label>
+      <input type="text" class="exp-period" placeholder="Jan 2022 - Sekarang" value="${esc(data.period)}">
+    </div>
+    <div class="field">
+      <label>Deskripsi</label>
+      <textarea class="exp-desc" rows="3" placeholder="Jelaskan tanggung jawab & pencapaian Anda...">${esc(data.desc)}</textarea>
+    </div>
+  `;
+  document.getElementById('experienceList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+  wrap.querySelectorAll('textarea').forEach(autoResize);
+}
+
+// ---------- Pendidikan ----------
+function addEducation(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="field">
+      <label>Institusi</label>
+      <input type="text" class="edu-school" placeholder="Universitas Indonesia" value="${esc(data.school)}">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Jenjang & Jurusan</label>
+        <input type="text" class="edu-degree" placeholder="S1 - Teknik Informatika" value="${esc(data.degree)}">
+      </div>
+      <div class="field">
+        <label>Periode</label>
+        <input type="text" class="edu-period" placeholder="2018 - 2022" value="${esc(data.period)}">
+      </div>
+    </div>
+  `;
+  document.getElementById('educationList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+}
+
+// ---------- Pelatihan ----------
+function addTraining(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="field">
+      <label>Nama Pelatihan</label>
+      <input type="text" class="train-name" placeholder="Bootcamp Web Development" value="${esc(data.name)}">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Penyelenggara</label>
+        <input type="text" class="train-org" placeholder="Dicoding Indonesia" value="${esc(data.org)}">
+      </div>
+      <div class="field">
+        <label>Tahun</label>
+        <input type="text" class="train-year" placeholder="2023" value="${esc(data.year)}">
+      </div>
+    </div>
+  `;
+  document.getElementById('trainingList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+}
+
+// ---------- Sertifikat ----------
+function addCertificate(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="row2">
+      <div class="field">
+        <label>Nama Sertifikat</label>
+        <input type="text" class="cert-name" placeholder="AWS Certified Cloud Practitioner" value="${esc(data.name)}">
+      </div>
+      <div class="field">
+        <label>Tahun</label>
+        <input type="text" class="cert-year" placeholder="2024" value="${esc(data.year)}">
+      </div>
+    </div>
+    <div class="field">
+      <label>Penerbit</label>
+      <input type="text" class="cert-issuer" placeholder="Amazon Web Services" value="${esc(data.issuer)}">
+    </div>
+  `;
+  document.getElementById('certificateList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+}
+
+// ---------- Bahasa ----------
+function addLanguage(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="row2">
+      <div class="field">
+        <label>Bahasa</label>
+        <input type="text" class="lang-name" placeholder="Bahasa Indonesia" value="${esc(data.name)}">
+      </div>
+      <div class="field">
+        <label>Tingkat</label>
+        <input type="text" class="lang-level" placeholder="Native / Fluent / Basic" value="${esc(data.level)}">
+      </div>
+    </div>
+  `;
+  document.getElementById('languageList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+}
+
+// ---------- Proyek ----------
+function addProject(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="field">
+      <label>Nama Proyek</label>
+      <input type="text" class="proj-name" placeholder="Aplikasi E-Commerce" value="${esc(data.name)}">
+    </div>
+    <div class="field">
+      <label>Deskripsi</label>
+      <textarea class="proj-desc" rows="2" placeholder="Deskripsikan proyek secara singkat...">${esc(data.desc)}</textarea>
+    </div>
+  `;
+  document.getElementById('projectList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+  wrap.querySelectorAll('textarea').forEach(autoResize);
+}
+
+// ---------- Prestasi ----------
+function addAchievement(data = {}){
+  const wrap = document.createElement('div');
+  wrap.className = 'dyn-item';
+  wrap.innerHTML = `
+    <button type="button" class="remove-btn" title="Hapus" onclick="removeItem(this)">✕</button>
+    <div class="field">
+      <label>Prestasi</label>
+      <input type="text" class="ach-name" placeholder="Juara 1 Lomba Hackathon Nasional 2023" value="${esc(data.name)}">
+    </div>
+  `;
+  document.getElementById('achievementList').appendChild(wrap);
+  bindLiveUpdate(wrap);
+}
+
+// Hapus item dinamis
+function removeItem(btn){
+  const item = btn.closest('.dyn-item, .exp-item');
+  item.style.opacity = '0';
+  item.style.transform = 'scale(0.96)';
+  item.style.transition = 'all .2s ease';
+  setTimeout(()=>{
+    item.remove();
+    updatePreview();
+    saveToStorage();
+  }, 150);
+}
+
+// Pasang event listener live-update pada elemen baru
+function bindLiveUpdate(container){
+  container.querySelectorAll('input, textarea').forEach(el=>{
+    el.addEventListener('input', ()=>{ updatePreview(); saveToStorage(); });
+  });
+}
+
+/* =========================================================
+   ESCAPE HTML (mencegah XSS sederhana & merapikan output)
+   ========================================================= */
+function esc(str){
+  if(!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* =========================================================
+   UPLOAD FOTO PROFIL (klik & drag-drop)
+   ========================================================= */
+const uploadBox     = document.getElementById('uploadBox');
+const photoInput    = document.getElementById('photoInput');
+const previewCircle = document.getElementById('previewCircle');
+const removePhotoBtn= document.getElementById('removePhotoBtn');
+const cvPhoto       = document.getElementById('cvPhoto');
+let photoDataUrl    = null;
+
+uploadBox.addEventListener('click', (e)=>{
+  if(e.target === removePhotoBtn) return;
+  photoInput.click();
+});
+photoInput.addEventListener('change', (e)=>{
+  if(e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
+});
+
+['dragenter','dragover'].forEach(evt=>{
+  uploadBox.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    uploadBox.classList.add('dragover');
+  });
+});
+['dragleave','drop'].forEach(evt=>{
+  uploadBox.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    uploadBox.classList.remove('dragover');
+  });
+});
+uploadBox.addEventListener('drop', (e)=>{
+  const file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) handlePhotoFile(file);
+  else showToast('File harus berupa gambar (JPG/PNG).');
+});
+
+function handlePhotoFile(file){
+  if(!file.type.startsWith('image/')){
+    showToast('File harus berupa gambar.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    photoDataUrl = e.target.result;
+    setPhotoPreview(photoDataUrl);
+    saveToStorage();
+    showToast('Foto profil berhasil diunggah ✓');
+  };
+  reader.readAsDataURL(file);
+}
+
+function setPhotoPreview(dataUrl){
+  if(dataUrl){
+    previewCircle.innerHTML = `<img src="${dataUrl}" alt="Foto profil">`;
+    cvPhoto.innerHTML = `<img src="${dataUrl}" alt="Foto profil">`;
+    removePhotoBtn.style.display = 'inline';
+  } else {
+    previewCircle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+    cvPhoto.innerHTML = `<svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+    removePhotoBtn.style.display = 'none';
+  }
+}
+
+removePhotoBtn.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  photoDataUrl = null;
+  photoInput.value = '';
+  setPhotoPreview(null);
+  saveToStorage();
+});
+
+/* =========================================================
+   QR CODE GENERATOR (untuk link portofolio)
+   ========================================================= */
+function renderQRCode(){
+  const url = document.getElementById('portfolio').value.trim();
+  const qrWrap = document.getElementById('qrWrap');
+  const qrContainer = document.getElementById('qrcode');
+
+  if(!url){
+    qrWrap.style.display = 'none';
+    qrContainer.innerHTML = '';
+    qrInstance = null;
+    return;
+  }
+
+  qrWrap.style.display = 'flex';
+  qrContainer.innerHTML = ''; // reset sebelum render ulang
+
+  // Warna QR menyesuaikan tema agar tetap kontras di atas background gelap (selalu hitam di atas putih agar mudah discan)
+  new QRCode(qrContainer, {
+    text: url,
+    width: 110,
+    height: 110,
+    colorDark: '#1f2430',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  document.getElementById('qrLabel').textContent = 'Scan untuk lihat portofolio';
+}
+
+/* =========================================================
+   VALIDASI INPUT
+   ========================================================= */
+function validateForm(){
+  let valid = true;
+  const requiredFields = document.querySelectorAll('[data-required]');
+
+  requiredFields.forEach(fieldWrap=>{
+    const input = fieldWrap.querySelector('input, textarea');
+    let fieldValid = true;
+
+    if(!input.value.trim()) fieldValid = false;
+
+    if(input.type === 'email' && input.value.trim()){
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if(!emailRegex.test(input.value.trim())) fieldValid = false;
+    }
+
+    fieldWrap.classList.toggle('invalid', !fieldValid);
+    if(!fieldValid) valid = false;
+  });
+
+  return valid;
+}
+
+// Hapus status invalid saat user mulai mengetik
+document.addEventListener('input', (e)=>{
+  const fieldWrap = e.target.closest('.field[data-required]');
+  if(fieldWrap) fieldWrap.classList.remove('invalid');
+});
+
+/* =========================================================
+   UPDATE PREVIEW CV (REAL-TIME)
+   ========================================================= */
+function updatePreview(){
+
+  // ---- Data Diri ----
+  const name  = document.getElementById('fullName').value.trim() || 'Nama Lengkap Anda';
+  const role  = document.getElementById('jobTitle').value.trim() || 'Jabatan / Profesi';
+  const loc   = document.getElementById('location').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const about = document.getElementById('about').value.trim();
+  const linkedin = document.getElementById('linkedin').value.trim();
+  const github    = document.getElementById('github').value.trim();
+  const website   = document.getElementById('website').value.trim();
+
+  document.getElementById('prevName').textContent = name;
+  document.getElementById('prevRole').textContent = role;
+
+  // ---- About ----
+  const aboutEl = document.getElementById('prevAbout');
+  if(about){
+    aboutEl.textContent = about;
+    aboutEl.classList.remove('empty-note');
+  } else {
+    aboutEl.textContent = 'Isi ringkasan profil pada form di sebelah kiri untuk menampilkan bagian ini.';
+    aboutEl.classList.add('empty-note');
+  }
+
+  // ---- Kontak Sidebar ----
+  const contactList = document.getElementById('contactList');
+  let contactHTML = '';
+  if(loc)    contactHTML += contactRow(ICONS.location, esc(loc));
+  if(email)  contactHTML += contactRow(ICONS.email, esc(email));
+  if(phone)  contactHTML += contactRow(ICONS.phone, esc(phone));
+  if(linkedin) contactHTML += contactRow(ICONS.linkedin, linkLabel(linkedin));
+  if(github)   contactHTML += contactRow(ICONS.github, linkLabel(github));
+  if(website)  contactHTML += contactRow(ICONS.website, linkLabel(website));
+  contactList.innerHTML = contactHTML || '<div class="contact-item" style="opacity:.6">Belum ada data kontak</div>';
+
+  // ---- Skills ----
+  const skillsRaw = document.getElementById('skills').value.trim();
+  const skillTags = document.getElementById('skillTags');
+  if(skillsRaw){
+    const skills = skillsRaw.split(',').map(s=>s.trim()).filter(Boolean);
+    skillTags.innerHTML = skills.map(s=>`<span class="skill-tag">${esc(s)}</span>`).join('');
+    document.getElementById('skillsBlock').style.display = 'block';
+  } else {
+    document.getElementById('skillsBlock').style.display = 'none';
+  }
+
+  // ---- Bahasa ----
+  const langItems = document.querySelectorAll('#languageList .dyn-item');
+  const langList = document.getElementById('langList');
+  if(langItems.length){
+    let html = '';
+    langItems.forEach(item=>{
+      const langName  = item.querySelector('.lang-name').value.trim();
+      const langLevel = item.querySelector('.lang-level').value.trim();
+      if(langName){
+        html += `<div class="lang-item"><span>${esc(langName)}</span><span class="lang-level">${esc(langLevel)}</span></div>`;
+      }
+    });
+    if(html){
+      langList.innerHTML = html;
+      document.getElementById('languageBlock').style.display = 'block';
+    } else {
+      document.getElementById('languageBlock').style.display = 'none';
+    }
+  } else {
+    document.getElementById('languageBlock').style.display = 'none';
+  }
+
+  // ---- Pengalaman Kerja ----
+  renderRepeatableSection({
+    selector: '#experienceList .dyn-item',
+    sectionId: 'experienceSection',
+    targetId: 'prevExperience',
+    build: (item)=>{
+      const company  = item.querySelector('.exp-company').value.trim();
+      const position = item.querySelector('.exp-position').value.trim();
+      const period   = item.querySelector('.exp-period').value.trim();
+      const desc     = item.querySelector('.exp-desc').value.trim();
+      if(!company && !position) return '';
+      return `
+        <div class="entry">
+          <div class="entry-top">
+            <span class="entry-title">${esc(position) || 'Posisi'}</span>
+            ${period ? `<span class="entry-period">${esc(period)}</span>` : ''}
+          </div>
+          <div class="entry-sub">${esc(company)}</div>
+          ${desc ? `<div class="entry-desc">${esc(desc)}</div>` : ''}
+        </div>`;
+    }
+  });
+
+  // ---- Pendidikan ----
+  renderRepeatableSection({
+    selector: '#educationList .dyn-item',
+    sectionId: 'educationSection',
+    targetId: 'prevEducation',
+    build: (item)=>{
+      const school = item.querySelector('.edu-school').value.trim();
+      const degree = item.querySelector('.edu-degree').value.trim();
+      const period = item.querySelector('.edu-period').value.trim();
+      if(!school && !degree) return '';
+      return `
+        <div class="entry">
+          <div class="entry-top">
+            <span class="entry-title">${esc(school) || 'Institusi'}</span>
+            ${period ? `<span class="entry-period">${esc(period)}</span>` : ''}
+          </div>
+          ${degree ? `<div class="entry-sub">${esc(degree)}</div>` : ''}
+        </div>`;
+    }
+  });
+
+  // ---- Pelatihan ----
+  renderRepeatableSection({
+    selector: '#trainingList .dyn-item',
+    sectionId: 'trainingSection',
+    targetId: 'prevTraining',
+    build: (item)=>{
+      const tname = item.querySelector('.train-name').value.trim();
+      const org   = item.querySelector('.train-org').value.trim();
+      const year  = item.querySelector('.train-year').value.trim();
+      if(!tname && !org) return '';
+      return `
+        <div class="entry">
+          <div class="entry-top">
+            <span class="entry-title">${esc(tname) || 'Pelatihan'}</span>
+            ${year ? `<span class="entry-period">${esc(year)}</span>` : ''}
+          </div>
+          ${org ? `<div class="entry-sub">${esc(org)}</div>` : ''}
+        </div>`;
+    }
+  });
+
+  // ---- Sertifikat ----
+  renderRepeatableSection({
+    selector: '#certificateList .dyn-item',
+    sectionId: 'certificateSection',
+    targetId: 'prevCertificates',
+    build: (item)=>{
+      const cname  = item.querySelector('.cert-name').value.trim();
+      const issuer = item.querySelector('.cert-issuer').value.trim();
+      const year   = item.querySelector('.cert-year').value.trim();
+      if(!cname && !issuer) return '';
+      return `
+        <div class="entry">
+          <div class="entry-top">
+            <span class="entry-title">${esc(cname) || 'Sertifikat'}</span>
+            ${year ? `<span class="entry-period">${esc(year)}</span>` : ''}
+          </div>
+          ${issuer ? `<div class="entry-sub">${esc(issuer)}</div>` : ''}
+        </div>`;
+    }
+  });
+
+  // ---- Proyek ----
+  const projItems = document.querySelectorAll('#projectList .dyn-item');
+  let projHTML = '';
+  projItems.forEach(item=>{
+    const pname = item.querySelector('.proj-name').value.trim();
+    const pdesc = item.querySelector('.proj-desc').value.trim();
+    if(pname || pdesc){
+      projHTML += `
+        <div class="proj-item">
+          ${pname ? `<div class="proj-title">${esc(pname)}</div>` : ''}
+          ${pdesc ? `<div class="proj-desc">${esc(pdesc)}</div>` : ''}
+        </div>`;
+    }
+  });
+  document.getElementById('prevProjects').innerHTML = projHTML;
+  document.getElementById('projectSection').style.display = projHTML ? 'block' : 'none';
+
+  // ---- Prestasi ----
+  const achItems = document.querySelectorAll('#achievementList .dyn-item');
+  let achHTML = '';
+  achItems.forEach(item=>{
+    const aname = item.querySelector('.ach-name').value.trim();
+    if(aname) achHTML += `<li>${esc(aname)}</li>`;
+  });
+  document.getElementById('prevAchievements').innerHTML = achHTML;
+  document.getElementById('achievementSection').style.display = achHTML ? 'block' : 'none';
+
+  // ---- QR Code ----
+  renderQRCode();
+}
+
+// Helper: baris kontak ikon
+function contactRow(icon, text){
+  return `<div class="contact-item">${icon}<span>${text}</span></div>`;
+}
+
+// Helper: tampilkan label link yang lebih ringkas
+function linkLabel(url){
+  try{
+    const u = new URL(url);
+    return esc(u.hostname.replace('www.','') + u.pathname.replace(/\/$/,''));
+  }catch{
+    return esc(url);
+  }
+}
+
+// Helper umum: render section berulang (experience, education, dll)
+function renderRepeatableSection({selector, sectionId, targetId, build}){
+  const items = document.querySelectorAll(selector);
+  let html = '';
+  items.forEach(item=>{
+    html += build(item);
+  });
+  document.getElementById(targetId).innerHTML = html;
+  document.getElementById(sectionId).style.display = html ? 'block' : 'none';
+}
+
+/* =========================================================
+   LOCALSTORAGE: SIMPAN & MUAT DATA
+   ========================================================= */
+function saveToStorage(){
+  const data = {
+    theme: document.body.className,
+    fullName: val('fullName'), jobTitle: val('jobTitle'), location: val('location'),
+    email: val('email'), phone: val('phone'), about: val('about'),
+    portfolio: val('portfolio'), linkedin: val('linkedin'), github: val('github'), website: val('website'),
+    skills: val('skills'),
+    photo: photoDataUrl,
+    experience: collectGroup('#experienceList .dyn-item', ['exp-company','exp-position','exp-period','exp-desc']),
+    education:  collectGroup('#educationList .dyn-item', ['edu-school','edu-degree','edu-period']),
+    training:   collectGroup('#trainingList .dyn-item', ['train-name','train-org','train-year']),
+    certificates: collectGroup('#certificateList .dyn-item', ['cert-name','cert-issuer','cert-year']),
+    languages:  collectGroup('#languageList .dyn-item', ['lang-name','lang-level']),
+    projects:   collectGroup('#projectList .dyn-item', ['proj-name','proj-desc']),
+    achievements: collectGroup('#achievementList .dyn-item', ['ach-name'])
+  };
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(err){
+    console.warn('Gagal menyimpan ke localStorage:', err);
+  }
+}
+
+function val(id){ return document.getElementById(id).value; }
+
+// Ambil data dari grup elemen dinamis berdasarkan daftar class
+function collectGroup(selector, classes){
+  const result = [];
+  document.querySelectorAll(selector).forEach(item=>{
+    const obj = {};
+    classes.forEach(cls=>{
+      const el = item.querySelector('.' + cls);
+      const key = cls.split('-').slice(1).join('') || cls;
+      obj[normalizeKey(cls)] = el ? el.value : '';
+    });
+    result.push(obj);
+  });
+  return result;
+}
+
+// Normalisasi nama class -> key data (mis. "exp-company" -> "company")
+function normalizeKey(cls){
+  const parts = cls.split('-');
+  return parts.slice(1).join('_').replace(/_([a-z])/g, (m,c)=>c.toUpperCase()) || parts[0];
+}
+
+function loadFromStorage(){
+  let data;
+  try{
+    data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  }catch{ data = null; }
+  if(!data) return false;
+
+  if(data.theme){
+    document.body.className = data.theme;
+    const themeName = data.theme.replace('theme-','').trim().split(' ')[0];
+    document.querySelectorAll('.theme-switch button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.theme === themeName);
+    });
+  }
+
+  setVal('fullName', data.fullName); setVal('jobTitle', data.jobTitle); setVal('location', data.location);
+  setVal('email', data.email); setVal('phone', data.phone); setVal('about', data.about);
+  setVal('portfolio', data.portfolio); setVal('linkedin', data.linkedin); setVal('github', data.github); setVal('website', data.website);
+  setVal('skills', data.skills);
+
+  if(data.photo){
+    photoDataUrl = data.photo;
+    setPhotoPreview(photoDataUrl);
+  }
+
+  (data.experience || []).forEach(d=> addExperience({company:d.company, position:d.position, period:d.period, desc:d.desc}));
+  (data.education  || []).forEach(d=> addEducation({school:d.school, degree:d.degree, period:d.period}));
+  (data.training   || []).forEach(d=> addTraining({name:d.name, org:d.org, year:d.year}));
+  (data.certificates || []).forEach(d=> addCertificate({name:d.name, issuer:d.issuer, year:d.year}));
+  (data.languages  || []).forEach(d=> addLanguage({name:d.name, level:d.level}));
+  (data.projects   || []).forEach(d=> addProject({name:d.name, desc:d.desc}));
+  (data.achievements || []).forEach(d=> addAchievement({name:d.name}));
+
+  document.querySelectorAll('textarea').forEach(autoResize);
+
+  return true;
+}
+
+function setVal(id, value){
+  if(value !== undefined && value !== null) document.getElementById(id).value = value;
+}
+
+/* =========================================================
+   RESET FORM
+   ========================================================= */
+function resetForm(){
+  if(!confirm('Yakin ingin mengosongkan semua data CV? Tindakan ini tidak dapat dibatalkan.')) return;
+
+  document.getElementById('cv-form').reset();
+  ['experienceList','educationList','trainingList','certificateList','languageList','projectList','achievementList']
+    .forEach(id => document.getElementById(id).innerHTML = '');
+
+  photoDataUrl = null;
+  setPhotoPreview(null);
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  // Tambahkan kembali minimal satu blok kosong agar form tidak terlihat kosong total
+  addExperience();
+  addEducation();
+  addLanguage({name:'Bahasa Indonesia', level:'Native'});
+
+  updatePreview();
+  showToast('Form telah direset ✓');
+}
+
+/* =========================================================
+   DOWNLOAD PDF (html2pdf.js)
+   ========================================================= */
+function downloadPDF(){
+  if(!validateForm()){
+    showToast('Mohon lengkapi data wajib (bertanda *) sebelum mengunduh.');
+    // scroll ke field invalid pertama
+    const firstInvalid = document.querySelector('.field.invalid');
+    if(firstInvalid) firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const btn = document.getElementById('downloadBtn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const element = document.getElementById('cv-page');
+  const fileName = (document.getElementById('fullName').value.trim() || 'CV').replace(/\s+/g,'_') + '_CV.pdf';
+
+  // Simpan style transform sementara agar tidak terpengaruh saat render
+  const originalTransform = element.style.transform;
+  element.style.transform = 'none';
+
+  const opt = {
+    margin: 0,
+    filename: fileName,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: {
+      scale: 2.5,
+      useCORS: true,
+      letterRendering: true,
+      backgroundColor: '#ffffff'
+    },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'] }
+  };
+
+  html2pdf().set(opt).from(element).save().then(()=>{
+    element.style.transform = originalTransform;
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    showToast('PDF berhasil diunduh ✓');
+  }).catch((err)=>{
+    console.error(err);
+    element.style.transform = originalTransform;
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    showToast('Terjadi kesalahan saat membuat PDF.');
+  });
+}
+
+/* =========================================================
+   EVENT LISTENERS GLOBAL
+   ========================================================= */
+document.getElementById('cv-form').addEventListener('input', ()=>{
+  updatePreview();
+  saveToStorage();
+});
+
+/* =========================================================
+   INISIALISASI APLIKASI
+   ========================================================= */
+window.addEventListener('DOMContentLoaded', ()=>{
+  const loaded = loadFromStorage();
+
+  if(!loaded){
+    // Data contoh awal agar preview tidak kosong total saat pertama kali dibuka
+    addExperience();
+    addEducation();
+    addLanguage({name:'Bahasa Indonesia', level:'Native'});
+    addLanguage({name:'English', level:'Intermediate'});
+  }
+
+  updatePreview();
+});
+</script>
+
+</body>
+</html>
